@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+{% block title %}اختر كليتك{% endblock %}
+
+{% block content %}
+<div style="text-align:center;margin-bottom:16px;">
+  <div style="font-weight:900;font-size:30px;">اختر كليتك</div>
+  <div style="color:var(--muted);margin-top:6px;">
+    استكشف الكليات المتاحة واطّلع على التخصصات المتاحة
+  </div>
+</div>
+
+<div class="grid-3">
+  {% for c in cards %}
+    <a class="college-card" href="/advisor/start/?category={{ c.key }}">
+
+      <div class="college-icon
+        {% if c.key == 'health' %} college-icon-health
+        {% elif c.key == 'engineering' %} college-icon-engineering
+        {% elif c.key == 'cs' %} college-icon-cs
+        {% elif c.key == 'admin' %} college-icon-admin
+        {% elif c.key == 'media' %} college-icon-media
+        {% else %} college-icon-default{% endif %}">
+        
+        {% if c.key == 'health' %}🩺
+        {% elif c.key == 'engineering' %}🧩
+        {% elif c.key == 'cs' %}💻
+        {% elif c.key == 'admin' %}💼
+        {% elif c.key == 'media' %}🎨
+        {% else %}✨{% endif %}
+      </div>
+
+      <div class="title">{{ c.label }}</div>
+      <div class="sub">{{ c.count }} تخصص متاح</div>
+      <span class="link">استكشف التخصصات ›</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

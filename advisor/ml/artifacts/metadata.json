@@ -1,0 +1,27 @@
+{
+  "feature_order": [
+    "gpa",
+    "like_biology",
+    "like_chemistry",
+    "like_math",
+    "like_programming",
+    "like_networks",
+    "like_cyber",
+    "like_design",
+    "problem_solving",
+    "prefers_teamwork",
+    "communication",
+    "leadership",
+    "likes_hospital_env",
+    "dislikes_blood",
+    "like_business"
+  ],
+  "class_labels": [
+    "BUSINESS_ADMIN",
+    "CYBER_CS",
+    "DENTISTRY_PHARMACY",
+    "DESIGN_MEDIA",
+    "ENGINEERING",
+    "MEDICINE"
+  ]
+}

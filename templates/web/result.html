@@ -1,0 +1,120 @@
+{% extends "web/base.html" %}
+{% block title %}نتيجتك{% endblock %}
+
+{% block content %}
+
+<style>
+@media print {
+  header, nav, .no-print { display:none !important; }
+  body { background:white !important; }
+  .print-card { box-shadow:none !important; border:none !important; }
+}
+</style>
+
+<div class="print-card" style="display:grid;gap:18px;">
+
+  <!-- (1) كارد علوي Gradient مثل Page 8 -->
+  <div class="card" style="padding:22px;background:linear-gradient(135deg,var(--g1),var(--g2),var(--g3));color:white;">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+
+      <div style="min-width:220px;">
+        <div style="font-weight:900;font-size:26px;">نتيجتك</div>
+        <div style="opacity:.92;font-weight:800;margin-top:6px;">
+          بناءً على معدّلك وإجاباتك، هذا التخصص الأنسب لك:
+        </div>
+
+        <div style="margin-top:14px;font-weight:900;font-size:22px;">
+          {{ rec_title }}
+        </div>
+
+        <div style="margin-top:6px;opacity:.9;font-weight:800;font-size:13px;">
+          المعدل: {{ gpa }} | المجال: {{ category }}
+        </div>
+      </div>
+
+      <!-- دائرة النسبة -->
+      <div style="width:140px;height:140px;border-radius:999px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:0 0 auto;">
+        <div style="width:112px;height:112px;border-radius:999px;background:rgba(255,255,255,.22);display:grid;place-items:center;">
+          <div style="text-align:center;line-height:1;">
+            <div style="font-weight:900;font-size:40px;">{{ confidence_percent }}%</div>
+            <div style="font-weight:800;opacity:.92;font-size:12px;margin-top:6px;">نسبة التوافق</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- (2) رسم الأعمدة مثل Page 9 -->
+  {% if top3 %}
+  <div class="card-flat" style="padding:18px;">
+    <div style="font-weight:900;font-size:18px;margin-bottom:10px;">الرسم البياني للتوصيات</div>
+    <div style="color:var(--muted);font-weight:800;font-size:13px;margin-bottom:10px;">
+      يوضح أعلى 3 مجالات مناسبة بناءً على إجاباتك
+    </div>
+    <canvas id="barChart" height="120"></canvas>
+  </div>
+  {% endif %}
+
+  <!-- (3) توصيات إضافية مثل Page 10 -->
+  <div class="card-flat" style="padding:18px;">
+    <div style="font-weight:900;font-size:18px;margin-bottom:10px;">توصيات إضافية</div>
+
+    <div style="display:grid;gap:10px;color:var(--text);font-weight:800;">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:26px;height:26px;border-radius:8px;background:#F3F4F6;display:grid;place-items:center;">✅</div>
+        <div>اطّلع على وصف التخصص والمواد الدراسية الأساسية قبل اتخاذ القرار.</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:26px;height:26px;border-radius:8px;background:#F3F4F6;display:grid;place-items:center;">✅</div>
+        <div>جرّب دورات قصيرة أو مقاطع تعريفية عن المجال لتتأكد من ميولك.</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:26px;height:26px;border-radius:8px;background:#F3F4F6;display:grid;place-items:center;">✅</div>
+        <div>اسأل مرشدك أو خريجين من نفس التخصص عن طبيعة الدراسة وفرص العمل.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- (4) تعليمات نهائية مثل Page 11 -->
+  <div class="card-flat" style="padding:18px;background:#F8FAFF;border-color:#E0E7FF;">
+    <div style="font-weight:900;font-size:18px;margin-bottom:10px;">تعليمات نهائية</div>
+    <div style="color:var(--muted);font-weight:800;line-height:1.9;">
+      هذه النتيجة هي توصية مبنية على بياناتك وإجاباتك. القرار النهائي يعتمد عليك وعلى ظروفك وقدراتك.
+      إذا تغيّر اهتمامك أو رغبتك، يمكنك إعادة الاختبار في أي وقت.
+    </div>
+
+    <div class="no-print" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn-primary" href="/colleges/" style="border-radius:999px;">إعادة الاختبار</a>
+      <a class="btn-outline" href="/majors/">استعراض التخصصات</a>
+
+      {% if session.recommended_major %}
+        <a class="btn-outline" href="/majors/{{ session.recommended_major.id }}/">تفاصيل التخصص</a>
+      {% endif %}
+
+      <button class="btn-outline" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+    </div>
+  </div>
+
+</div>
+
+{% if top3 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="top3-data" type="application/json">
+{
+  "labels": [{% for t in top3 %}"{{ t.0 }}"{% if not forloop.last %},{% endif %}{% endfor %}],
+  "values": [{% for t in top3 %}{{ t.1 }}{% if not forloop.last %},{% endif %}{% endfor %}]
+}
+</script>
+
+<script>
+  const td = JSON.parse(document.getElementById("top3-data").textContent);
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: { labels: td.labels, datasets: [{ label: 'Score', data: td.values }] },
+    options: { plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  });
+</script>
+{% endif %}
+
+{% endblock %}

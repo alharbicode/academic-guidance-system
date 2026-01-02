@@ -1,0 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>تسجيل الدخول</title>
+  <link rel="stylesheet" href="{% static 'web/site.css' %}">
+</head>
+<body class="hero-bg">
+
+  <div style="width:min(420px, 92vw);">
+    <div class="card" style="padding:18px 18px 16px; background:rgba(255,255,255,.96);">
+
+      <!-- Logo circle مثل التصميم -->
+      <div style="display:grid;place-items:center;margin-top:6px;margin-bottom:10px;">
+        <div style="width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:grid;place-items:center;box-shadow:0 12px 25px rgba(0,0,0,.12);">
+          <div style="width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;font-weight:900;">
+            🎓
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:12px;">
+        <div style="font-weight:900;font-size:24px;">تسجيل الدخول</div>
+        <div style="color:var(--muted);font-weight:700;font-size:13px;margin-top:3px;">
+          ادخل بياناتك للمتابعة
+        </div>
+      </div>
+
+      {% if messages %}
+        <div style="display:grid;gap:10px;margin-bottom:10px;">
+          {% for m in messages %}
+            <div style="padding:10px 12px;border-radius:14px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-weight:700;">
+              {{ m }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" style="display:grid;gap:12px;">
+        {% csrf_token %}
+
+        <div>
+          <label style="font-weight:800;font-size:13px;display:block;margin-bottom:6px;">اسم المستخدم</label>
+          <input class="input" name="username" placeholder="اكتب اسم المستخدم" autocomplete="username" required>
+        </div>
+
+        <div>
+          <label style="font-weight:800;font-size:13px;display:block;margin-bottom:6px;">كلمة المرور</label>
+          <input class="input" type="password" name="password" placeholder="اكتب كلمة المرور" autocomplete="current-password" required>
+        </div>
+
+        <button class="btn-primary" type="submit" style="border-radius:999px;width:100%;padding:13px 16px;">
+          تسجيل الدخول
+        </button>
+      </form>
+
+      <div style="text-align:center;margin-top:12px;color:var(--muted);font-weight:800;font-size:13px;">
+        ليس لديك حساب؟
+        <a href="/auth/register/" style="color:#6D28D9;font-weight:900;">إنشاء حساب</a>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

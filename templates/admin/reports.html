@@ -1,0 +1,165 @@
+{% extends "admin/base_site.html" %}
+{% block title %}التقارير{% endblock %}
+
+{% block content %}
+<style>
+  .app-wrap{direction:rtl; display:flex; gap:18px; padding:18px;}
+  .sidebar{
+    width:220px; flex:0 0 220px;
+    background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+    padding:14px; height: calc(100vh - 120px); position: sticky; top: 90px;
+  }
+  .side-title{font-weight:800; margin-bottom:10px;}
+  .side-link{display:block; padding:10px 10px; border-radius:10px; text-decoration:none; color:#111827; margin-bottom:8px;}
+  .side-link:hover{background:#f3f4f6;}
+  .side-link.active{background:#111827; color:#fff;}
+
+  .main{flex:1; min-width:0;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .title{font-size:22px; font-weight:800;}
+  .btn{display:inline-block; padding:10px 12px; border-radius:10px; border:1px solid #e5e7eb; background:#fff; text-decoration:none; color:#111827;}
+  .btn.primary{background:#111827; color:#fff; border-color:#111827;}
+
+  .filters{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:12px 0 16px;}
+  select{padding:10px; border-radius:10px; border:1px solid #e5e7eb; background:#fff; min-width:220px;}
+  .cards{display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:12px; margin:10px 0 14px;}
+  .card{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px;}
+  .card h3{margin:0 0 6px; font-size:13px; color:#374151;}
+  .card .num{font-size:28px; font-weight:900; color:#111827;}
+
+  .charts2{display:grid; grid-template-columns:repeat(2,minmax(300px,1fr)); gap:12px; margin:14px 0;}
+  .box{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px;}
+  .box h3{margin:0 0 10px; font-size:14px;}
+
+  .table-box{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px;}
+  table{width:100%; border-collapse:collapse;}
+  th,td{padding:10px; border-bottom:1px solid #f3f4f6; font-size:13px;}
+  th{text-align:right; color:#374151;}
+  .muted{color:#6b7280; font-size:12px;}
+</style>
+
+<div class="app-wrap">
+  <aside class="sidebar">
+    <div class="side-title">التقارير</div>
+  <a class="side-link" href="/admin/dashboard/">لوحة التحكم</a>
+<a class="side-link" href="/admin/users-page/">المستخدمون</a>
+<a class="side-link" href="/admin/majors-page/">التخصصات</a>
+<a class="side-link" href="/admin/reports/">التقارير</a>
+<a class="side-link" href="/admin/advisor/questionbank/">بنك الأسئلة</a>
+<a class="side-link" href="/admin/advisor/advisorsession/">جلسات الإرشاد</a>
+<hr style="border:none;border-top:1px solid #f3f4f6;margin:10px 0;">
+<a class="side-link" href="/admin/logout/">تسجيل الخروج</a>
+
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="title">لوحة التقارير</div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="/admin/dashboard/">عودة للداشبورد</a>
+        <a class="btn primary" href="/admin/reports/export/">⬇️ تصدير Excel</a>
+      </div>
+    </div>
+
+    <!-- فلاتر مثل PDF (آخر شهر + كل التخصصات + تطبيق) -->
+    <form method="get" class="filters">
+      <select name="period">
+        <option value="7"  {% if period == "7" %}selected{% endif %}>آخر 7 أيام</option>
+        <option value="30" {% if period == "30" %}selected{% endif %}>آخر 30 يوم</option>
+        <option value="all"{% if period == "all" %}selected{% endif %}>كل الفترة</option>
+      </select>
+
+      <select name="major">
+        <option value="all" {% if major == "all" %}selected{% endif %}>كل التخصصات</option>
+        {% for m in majors_list %}
+          <option value="{{ m }}" {% if major == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+
+      <button class="btn primary" type="submit">تطبيق</button>
+    </form>
+
+    <!-- بطاقات مثل PDF -->
+    <div class="cards">
+      <div class="card">
+        <h3>عدد التخصصات</h3>
+        <div class="num">{{ majors_count }}</div>
+      </div>
+      <div class="card">
+        <h3>عدد الطلاب</h3>
+        <div class="num">{{ students_count }}</div>
+      </div>
+      <div class="card">
+        <h3>عدد الجلسات</h3>
+        <div class="num">{{ sessions_count }}</div>
+      </div>
+    </div>
+
+    <!-- رسمين مثل PDF -->
+    <div class="charts2">
+      <div class="box">
+        <h3>مخطط التوزيع</h3>
+        <canvas id="pieChart"></canvas>
+      </div>
+
+      <div class="box">
+        <h3>النشاط الزمني</h3>
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <!-- جدول -->
+    <div class="table-box">
+      <h3 style="margin:0 0 10px;">تفاصيل الجلسات</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الطالب</th>
+            <th>التخصص المقترح</th>
+            <th>الثقة</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+            <tr>
+              <td>{{ s.student.username }}</td>
+              <td>{% if s.recommended_major %}{{ s.recommended_major.name }}{% else %}-{% endif %}</td>
+              <td>{{ s.confidence|floatformat:2 }}</td>
+              <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted">لا توجد بيانات</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- نستخدم نفس بيانات الداشبورد الموجودة عندك -->
+<script id="chart-data" type="application/json">
+{
+  "lineLabels": {{ line_labels|default:"[]"|safe }},
+  "lineData": {{ line_values|default:"[]"|safe }},
+  "pieLabels": {{ pie_labels|default:"[]"|safe }},
+  "pieData": {{ pie_values|default:"[]"|safe }}
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const cd = JSON.parse(document.getElementById("chart-data").textContent);
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: { labels: cd.pieLabels, datasets: [{ data: cd.pieData }]},
+  });
+
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: { labels: cd.lineLabels, datasets: [{ label: 'عدد الحلسات', data: cd.lineData }]},
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}
+{% block title %}اختبار الميول{% endblock %}
+
+{% block content %}
+<div style="max-width:760px;margin:0 auto;text-align:center;">
+  <div class="badge-step">📘 مهاراتك التعليمية</div>
+  <h2 style="font-size:26px;font-weight:900;margin:14px 0 18px;">{{ q.text }}</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {% if q.question_type == "bool" %}
+      <textarea name="note" class="input" rows="3" placeholder="ملاحظة اختيارية (اكتب إذا تحب توضيح)" style="max-width:520px;margin:0 auto 14px;"></textarea>
+
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" name="answer" value="yes" style="min-width:220px;">نعم</button>
+        <button class="btn-outline" name="answer" value="no" style="min-width:220px;">لا</button>
+      </div>
+
+    {% elif q.question_type == "choice" %}
+      <div style="display:flex;justify-content:center;">
+        <select name="answer" class="select" style="max-width:520px;" required>
+          <option value="">اختر...</option>
+          {% for c in q.choices %}
+            <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn-primary" type="submit" style="min-width:180px;">التالي</button>
+      </div>
+
+    {% elif q.question_type == "number" %}
+      <div style="display:flex;justify-content:center;">
+        <input name="answer" type="number" class="input" style="max-width:520px;text-align:center;" required>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn-primary" type="submit" style="min-width:180px;">التالي</button>
+      </div>
+
+    {% else %}
+      <div style="display:flex;justify-content:center;">
+        <textarea name="answer" class="input" rows="4" style="max-width:520px;" placeholder="اكتب إجابتك..." required></textarea>
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn-primary" type="submit" style="min-width:180px;">التالي</button>
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

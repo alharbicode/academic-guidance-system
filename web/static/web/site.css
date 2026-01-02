@@ -1,0 +1,332 @@
+/* web/static/web/site.css */
+
+/* 1) Font */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+:root{
+  --font: "Cairo", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+
+  /* 2) Brand gradient */
+  --g1: #6D28D9; /* purple */
+  --g2: #EC4899; /* pink */
+  --g3: #F472B6; /* light pink */
+
+  /* 3) Layout + radius + shadow */
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+
+  --shadow-soft: 0 10px 35px rgba(17,24,39,.12);
+  --shadow-card: 0 8px 22px rgba(17,24,39,.10);
+
+  --text: #111827;
+  --muted: #6B7280;
+  --line: #E5E7EB;
+  --bg: #F8FAFC;
+
+  /* 4) Button */
+  --btn-grad: linear-gradient(90deg, var(--g1), var(--g2));
+  --btn-grad-hover: linear-gradient(90deg, #5B21B6, #DB2777);
+}
+
+html, body{
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+}
+
+a{
+  text-decoration: none;
+}
+
+.container{
+  width: min(1100px, 92vw);
+  margin-inline: auto;
+}
+
+/* ===== Hero gradient background (صفحة 1) ===== */
+.hero-bg{
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(1200px 600px at 20% 20%, rgba(255,255,255,.25), transparent 60%),
+    linear-gradient(135deg, var(--g1), var(--g2), var(--g3));
+}
+
+/* ===== Cards ===== */
+.card{
+  background: #fff;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255,255,255,.25);
+}
+
+.card-flat{
+  background: #fff;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+/* ===== Inputs ===== */
+.input{
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 14px;
+  outline: none;
+  background: #fff;
+}
+
+.input:focus{
+  border-color: rgba(236,72,153,.65);
+  box-shadow: 0 0 0 4px rgba(236,72,153,.12);
+}
+
+.select{
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 14px;
+  background: #fff;
+}
+
+/* ===== Buttons ===== */
+.btn-primary{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-weight: 800;
+  background: var(--btn-grad);
+  box-shadow: 0 10px 22px rgba(109,40,217,.18);
+}
+
+.btn-primary:hover{
+  background: var(--btn-grad-hover);
+}
+
+.btn-outline{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-weight: 800;
+  background: #fff;
+  color: var(--text);
+}
+
+.badge-step{
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* ===== Header like PDF (صفحات الويب) ===== */
+.topbar{
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.brand .logo{
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--btn-grad);
+  display:grid;
+  place-items:center;
+  color:#fff;
+  font-weight: 900;
+}
+
+.navlinks{
+  display:flex;
+  gap: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.navlinks a{
+  color: var(--muted);
+}
+
+.navlinks a:hover{
+  color: var(--text);
+}
+
+/* ===== College cards (صفحة 3) ===== */
+.grid-3{
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.college-card{
+  text-align:center;
+  padding: 18px 14px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--line);
+  background:#fff;
+  box-shadow: var(--shadow-card);
+}
+
+.college-icon{
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  margin: 0 auto 10px;
+  display:grid;
+  place-items:center;
+  color:#fff;
+  font-weight:900;
+}
+
+/* ألوان الكليات */
+.college-icon-health{
+  background:#EF4444;
+}      /* صحية */
+
+.college-icon-engineering{
+  background:#3B82F6;
+}      /* هندسة */
+
+.college-icon-cs{
+  background:#8B5CF6;
+}      /* حاسب */
+
+.college-icon-admin{
+  background:#6B7280;
+}      /* إدارة */
+
+.college-icon-media{
+  background:#F97316;
+}      /* إعلام / تصميم */
+
+.college-icon-default{
+  background:#10B981;
+}      /* الافتراضي */
+
+.college-card .title{
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.college-card .sub{
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.college-card .link{
+  margin-top: 10px;
+  display:inline-block;
+  color: #6D28D9;
+  font-weight: 800;
+}
+
+/* Responsive */
+@media (max-width: 900px){
+  .grid-3{
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Majors filters (chips) ===== */
+.chips-bar{
+  padding: 12px 12px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+.chips-row{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* نفس شكل الزر لكن على هيئة chip دائرية */
+.chip{
+  padding: 10px 14px;
+  border-radius: 999px;
+}
+
+/* لما يكون الفلتر مختار */
+.chip-active{
+  background: var(--btn-grad);
+  color: #fff;
+  border: 0;
+}
+
+/* ===== Majors grid ===== */
+.majors-grid{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.majors-card{
+  padding: 18px;
+  display: block;
+}
+
+/* داخل الكرت */
+.major-title{
+  font-weight: 900;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.major-desc{
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.major-meta{
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.major-cat{
+  font-size: 12px;
+  font-weight: 900;
+  color: #6D28D9;
+}
+
+.major-link{
+  font-weight: 900;
+  color: #6D28D9;
+}
+
+/* Responsive لجدول التخصصات */
+@media (max-width: 900px){
+  .majors-grid{
+    grid-template-columns: 1fr;
+  }
+}

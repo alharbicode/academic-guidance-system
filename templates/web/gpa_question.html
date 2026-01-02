@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% block title %}اختبار الميول{% endblock %}
+
+{% block content %}
+<div style="max-width:760px;margin:0 auto;text-align:center;">
+  <div class="badge-step">📘 مهاراتك التعليمية</div>
+  <h2 style="font-size:28px;font-weight:900;margin:14px 0 8px;">ما هو معدلك في الثانوية العامة؟</h2>
+
+  <form method="post" style="margin-top:16px;">
+    {% csrf_token %}
+    <div style="display:flex;justify-content:center;">
+      <input class="input" name="gpa" type="number" min="0" max="100" placeholder="المعدل (من 100)" style="max-width:520px;text-align:center;" required>
+    </div>
+
+    <div style="margin-top:16px;display:flex;gap:14px;justify-content:center;">
+      <button class="btn-primary" type="submit" style="min-width:120px;">التالي</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

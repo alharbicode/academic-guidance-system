@@ -1,0 +1,48 @@
+{% extends "web/base.html" %}
+{% block title %}{{ major.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width:980px;margin:0 auto;display:grid;gap:18px;">
+
+  <div class="card-flat" style="padding:20px;">
+    <div style="color:var(--muted);font-weight:900;font-size:13px;margin-bottom:6px;">
+      المجال: {{ major.get_category_display }}
+    </div>
+
+    <div style="font-weight:900;font-size:28px;margin-bottom:10px;">{{ major.name }}</div>
+
+    <div style="color:var(--text);font-weight:800;line-height:2;">
+      {{ major.description|default:"لا يوجد وصف للتخصص بعد." }}
+    </div>
+
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+      <a class="btn-primary" href="/colleges/" style="border-radius:999px;">ابدأ اختبار جديد</a>
+      <a class="btn-outline" href="/majors/">رجوع للتخصصات</a>
+    </div>
+  </div>
+
+  {% if related %}
+  <div class="card-flat" style="padding:18px;">
+    <div style="font-weight:900;font-size:18px;margin-bottom:12px;">تخصصات مشابهة</div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;">
+      {% for m in related %}
+        <a href="/majors/{{ m.id }}/" class="card-flat" style="padding:14px;box-shadow:none;">
+          <div style="font-weight:900;margin-bottom:6px;">{{ m.name }}</div>
+          <div style="color:var(--muted);font-weight:800;font-size:13px;line-height:1.8;">
+            {{ m.description|default:"—"|truncatechars:90 }}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <style>
+  @media (max-width: 900px){
+    div[style*="grid-template-columns:repeat(3"]{ grid-template-columns:1fr !important; }
+  }
+  </style>
+  {% endif %}
+
+</div>
+{% endblock %}

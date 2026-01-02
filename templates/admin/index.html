@@ -1,0 +1,40 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<style>
+  .nav-cards{direction:rtl; display:grid; grid-template-columns:repeat(4,minmax(180px,1fr)); gap:12px; margin:12px 0 18px;}
+  .nav-card{
+    background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+    padding:14px; text-decoration:none; color:#111827;
+    display:block;
+  }
+  .nav-card:hover{background:#f9fafb;}
+  .nav-title{font-weight:900; margin-bottom:6px;}
+  .nav-sub{color:#6b7280; font-size:12px;}
+</style>
+
+<div class="nav-cards">
+  <a class="nav-card" href="/admin/dashboard/">
+    <div class="nav-title">📊 الداشبورد</div>
+    <div class="nav-sub">إحصائيات ورسوم</div>
+  </a>
+
+  <a class="nav-card" href="/admin/users-page/">
+    <div class="nav-title">👥 المستخدمون</div>
+    <div class="nav-sub">فلترة + إدارة</div>
+  </a>
+
+  <a class="nav-card" href="/admin/majors-page/">
+    <div class="nav-title">🎓 التخصصات</div>
+    <div class="nav-sub">بحث + تعديل</div>
+  </a>
+  
+
+  <a class="nav-card" href="/admin/reports/">
+    <div class="nav-title">📑 التقارير</div>
+    <div class="nav-sub">فلترة + تصدير</div>
+  </a>
+</div>
+
+{{ block.super }}
+{% endblock %}

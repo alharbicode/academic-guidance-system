@@ -1,0 +1,118 @@
+{% extends "admin/base_site.html" %}
+{% block title %}المستخدمون{% endblock %}
+
+{% block content %}
+<style>
+  .app-wrap{direction:rtl; display:flex; gap:18px; padding:18px;}
+  .sidebar{width:220px; flex:0 0 220px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px; height: calc(100vh - 120px); position: sticky; top: 90px;}
+  .side-title{font-weight:800; margin-bottom:10px;}
+  .side-link{display:block; padding:10px 10px; border-radius:10px; text-decoration:none; color:#111827; margin-bottom:8px;}
+  .side-link:hover{background:#f3f4f6;}
+  .side-link.active{background:#111827; color:#fff;}
+
+  .main{flex:1; min-width:0;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .title{font-size:22px; font-weight:800;}
+  .btn{display:inline-block; padding:10px 12px; border-radius:10px; border:1px solid #e5e7eb; background:#fff; text-decoration:none; color:#111827;}
+  .btn.primary{background:#111827; color:#fff; border-color:#111827;}
+
+  .filters{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:12px 0 16px;}
+  select,input{padding:10px; border-radius:10px; border:1px solid #e5e7eb; background:#fff;}
+  input{min-width:240px;}
+
+  .cards{display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:12px; margin:10px 0 14px;}
+  .card{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px;}
+  .card h3{margin:0 0 6px; font-size:13px; color:#374151;}
+  .card .num{font-size:28px; font-weight:900; color:#111827;}
+
+  .table-box{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px;}
+  table{width:100%; border-collapse:collapse;}
+  th,td{padding:10px; border-bottom:1px solid #f3f4f6; font-size:13px;}
+  th{text-align:right; color:#374151;}
+  .muted{color:#6b7280; font-size:12px;}
+</style>
+
+<div class="app-wrap">
+  <aside class="sidebar">
+    <div class="side-title">لوحة التحكم</div>
+    <a class="side-link" href="/admin/dashboard/">لوحة التحكم</a>
+<a class="side-link" href="/admin/users-page/">المستخدمون</a>
+<a class="side-link" href="/admin/majors-page/">التخصصات</a>
+<a class="side-link" href="/admin/reports/">التقارير</a>
+<a class="side-link" href="/admin/advisor/questionbank/">بنك الأسئلة</a>
+<a class="side-link" href="/admin/advisor/advisorsession/">جلسات الإرشاد</a>
+<hr style="border:none;border-top:1px solid #f3f4f6;margin:10px 0;">
+<a class="side-link" href="/admin/logout/">تسجيل الخروج</a>
+
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="title">المستخدمون</div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="/admin/">إدارة النظام</a>
+        <a class="btn primary" href="/admin/users/user/add/">+ إضافة مستخدم</a>
+      </div>
+    </div>
+
+    <form method="get" class="filters">
+      <select name="role">
+        <option value="all" {% if role == "all" %}selected{% endif %}>كل الأنواع</option>
+        <option value="student" {% if role == "student" %}selected{% endif %}>طلاب</option>
+        <option value="admin" {% if role == "admin" %}selected{% endif %}>مشرفين</option>
+      </select>
+
+      <input name="q" value="{{ q }}" placeholder="بحث باسم المستخدم..." />
+      <button class="btn primary" type="submit">بحث</button>
+    </form>
+
+    <div class="cards">
+      <div class="card">
+        <h3>إجمالي المستخدمين</h3>
+        <div class="num">{{ users_count }}</div>
+      </div>
+      <div class="card">
+        <h3>الطلاب</h3>
+        <div class="num">{{ students_count }}</div>
+      </div>
+      <div class="card">
+        <h3>المشرفون</h3>
+        <div class="num">{{ admins_count }}</div>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <h3 style="margin:0 0 10px;">قائمة المستخدمين</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>اسم المستخدم</th>
+            <th>الدور</th>
+            <th>Staff</th>
+            <th>Superuser</th>
+            <th>تاريخ الإنشاء</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>{{ u.get_role_display }}</td>
+              <td>{% if u.is_staff %}✅{% else %}—{% endif %}</td>
+              <td>{% if u.is_superuser %}✅{% else %}—{% endif %}</td>
+              <td>{{ u.date_joined|date:"Y-m-d H:i" }}</td>
+              <td>
+                <a class="btn" href="/admin/users/user/{{ u.id }}/change/">تعديل</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="muted">لا يوجد مستخدمون</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

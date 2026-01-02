@@ -1,0 +1,174 @@
+{% extends "admin/base_site.html" %}
+{% block title %}لوحة التحكم{% endblock %}
+
+{% block content %}
+<style>
+  .app-wrap{direction:rtl; display:flex; gap:18px; padding:18px;}
+  .sidebar{
+    width:220px; flex:0 0 220px;
+    background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+    padding:14px; height: calc(100vh - 120px); position: sticky; top: 90px;
+  }
+  .side-title{font-weight:800; margin-bottom:10px;}
+  .side-link{
+    display:block; padding:10px 10px; border-radius:10px;
+    text-decoration:none; color:#111827; margin-bottom:8px;
+    border:1px solid transparent;
+  }
+  .side-link:hover{background:#f3f4f6; border-color:#e5e7eb;}
+  .side-link.active{background:#111827; color:#fff;}
+
+  .main{flex:1; min-width:0;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .title{font-size:22px; font-weight:800;}
+  .btn{
+    display:inline-block; padding:10px 12px; border-radius:10px;
+    border:1px solid #e5e7eb; background:#fff; text-decoration:none; color:#111827;
+  }
+  .btn.primary{background:#111827; color:#fff; border-color:#111827;}
+
+  .cards{display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:12px; margin-bottom:14px;}
+  .card{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px;}
+  .card h3{margin:0 0 6px; font-size:13px; color:#374151;}
+  .card .num{font-size:28px; font-weight:900; color:#111827;}
+
+  .charts{display:grid; grid-template-columns:repeat(3,minmax(240px,1fr)); gap:12px; margin:14px 0;}
+  .box{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px;}
+  .box h3{margin:0 0 10px; font-size:14px;}
+
+  .table-box{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px;}
+  table{width:100%; border-collapse:collapse;}
+  th,td{padding:10px; border-bottom:1px solid #f3f4f6; font-size:13px;}
+  th{text-align:right; color:#374151;}
+  .muted{color:#6b7280; font-size:12px;}
+</style>
+
+<div class="app-wrap">
+
+  <!-- القائمة الجانبية -->
+  <aside class="sidebar">
+    <div class="side-title">لوحة التحكم</div>
+   <a class="side-link" href="/admin/dashboard/">لوحة التحكم</a>
+<a class="side-link" href="/admin/users-page/">المستخدمون</a>
+<a class="side-link" href="/admin/majors-page/">التخصصات</a>
+<a class="side-link" href="/admin/reports/">التقارير</a>
+<a class="side-link" href="/admin/advisor/questionbank/">بنك الأسئلة</a>
+<a class="side-link" href="/admin/advisor/advisorsession/">جلسات الإرشاد</a>
+<hr style="border:none;border-top:1px solid #f3f4f6;margin:10px 0;">
+<a class="side-link" href="/admin/logout/">تسجيل الخروج</a>
+
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="title">لوحة التحكم</div>
+      <div style="display:flex; gap:10px;">
+        <a class="btn" href="/admin/reports/">فتح التقارير</a>
+        <a class="btn primary" href="/admin/">إدارة النظام</a>
+      </div>
+    </div>
+
+    <!-- البطاقات -->
+    <div class="cards">
+      <div class="card">
+        <h3>المستخدمون</h3>
+        <div class="num">{{ users_count }}</div>
+      </div>
+      <div class="card">
+        <h3>التخصصات</h3>
+        <div class="num">{{ majors_count }}</div>
+      </div>
+      <div class="card">
+        <h3>الجلسات المكتملة</h3>
+        <div class="num">{{ sessions_done_count }}</div>
+      </div>
+    </div>
+
+    <!-- الرسوم 3 مثل التصميم -->
+    <div class="charts">
+      <div class="box">
+        <h3>نشاط الجلسات (آخر 6 أشهر)</h3>
+        <canvas id="lineChart"></canvas>
+        <div class="muted">عدد الجلسات المكتملة شهريًا</div>
+      </div>
+
+      <div class="box">
+        <h3>توزيع التخصصات المقترحة</h3>
+        <canvas id="pieChart"></canvas>
+        <div class="muted">حسب نتائج المرشد</div>
+      </div>
+
+      <div class="box">
+        <h3>مقارنة (مستخدمون / جلسات)</h3>
+        <canvas id="barChart"></canvas>
+        <div class="muted">آخر 6 أشهر</div>
+      </div>
+    </div>
+
+    <!-- آخر العمليات -->
+    <div class="table-box">
+      <h3 style="margin:0 0 10px;">آخر العمليات</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الوقت</th>
+            <th>النوع</th>
+            <th>الحدث</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in recent_actions %}
+            <tr>
+              <td>{{ row.time }}</td>
+              <td>{{ row.type }}</td>
+              <td>{{ row.text }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="muted">لا توجد عمليات بعد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script id="chart-data" type="application/json">
+{
+  "lineLabels": {{ line_labels|safe }},
+  "lineData": {{ line_values|safe }},
+  "pieLabels": {{ pie_labels|safe }},
+  "pieData": {{ pie_values|safe }},
+  "barLabels": {{ bar_labels|safe }},
+  "barUsers": {{ bar_users|safe }},
+  "barSessions": {{ bar_sessions|safe }}
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const chartData = JSON.parse(document.getElementById("chart-data").textContent);
+  const { lineLabels, lineData, pieLabels, pieData, barLabels, barUsers, barSessions } = chartData;
+
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: { labels: lineLabels, datasets: [{ label: 'جلسات مكتملة', data: lineData }]},
+  });
+
+  new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: { labels: pieLabels, datasets: [{ label: 'توزيع', data: pieData }]},
+  });
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: barLabels,
+      datasets: [
+        { label: 'مستخدمون', data: barUsers },
+        { label: 'جلسات مكتملة', data: barSessions },
+      ]
+    }
+  });
+</script>
+{% endblock %}
